@@ -1705,13 +1705,12 @@ function doSearch(q) {
   Object.values(tabViews).forEach(id => document.getElementById(id).classList.add('hidden'));
   const resultsView = document.getElementById('search-results-view');
   resultsView.classList.remove('hidden');
-  const lower = q.toLowerCase();
-  const matches = filteredProducts().filter(p =>
-    p.name.toLowerCase().includes(lower) ||
-    p.brand.toLowerCase().includes(lower) ||
-    (p.flavorNotes || '').toLowerCase().includes(lower) ||
-    (p.category || '').toLowerCase().includes(lower)
-  );
+  // Match every word typed, in any field and any order ("cuttwood unicorn", "cuttwood ")
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = filteredProducts().filter(p => {
+    const hay = [p.name, p.brand, p.flavorNotes, p.category].map(s => (s || '').toLowerCase()).join(' ');
+    return words.every(w => hay.includes(w));
+  });
   document.getElementById('search-results-title').textContent = `${matches.length} result${matches.length !== 1 ? 's' : ''} for "${q}"`;
   document.getElementById('search-results-grid').innerHTML = matches.length
     ? matches.map(p => productCard(p)).join('')
